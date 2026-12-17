@@ -4,6 +4,32 @@ Discentes do projeto:
     Talles Rafael Machado da Silva
     Vitor Arthur Lopes de Lucena
 """
+import os
+
+# ===Sétima aula Cibergrid - Funções de Ranking===
+ARQUIVO_RANKING = "ranking.txt"
+
+def salvar_pontuacao(nome_jogador, pontuacao, caminho_arquivo):
+    with open(caminho_arquivo, "a", encoding="utf-8") as arquivo:
+        arquivo.write(f"{nome_jogador};{pontuacao}\n")
+
+def exibir_ranking(caminho_arquivo):
+    print("\n-----RANKING-----")
+    if not os.path.exists(caminho_arquivo):
+        print("Nenhum registro encontrado ainda.")
+        return
+    
+    with open(caminho_arquivo, "r", encoding="utf-8") as arquivo:
+        linhas = arquivo.readlines()
+        if not linhas:
+            print("O ranking está vazio.")
+        else:
+            for linha in linhas:
+                dados = linha.strip().split(";")
+                if len(dados) == 2:
+                    jogador, pontos = dados
+                    print(f"Jogador: {jogador} | Pontuação: {pontos}")
+
 # ===Primeira aula Cibergrid - Missão Resgate===
 nome = input("Digite seu nome: ")
 vida = 100
@@ -34,7 +60,7 @@ mapa = [
 jogo_ativo = False
 while not jogo_ativo:
     print("\n-----MENU-----")
-    print("1-Novo jogo\n2-Inventário\n3-Sair\n4-Testar mapa")
+    print("1-Novo jogo\n2-Inventário\n3-Sair\n4-Testar mapa\n5-Exibir Ranking")
     opcao = input("Escolha sua opção: ")
     match opcao:
         case "1":
@@ -73,12 +99,16 @@ while not jogo_ativo:
                 mapa[i][j] = anterior
             else:
                 print("Coordenada inválida!")
+        case "5":
+            exibir_ranking(ARQUIVO_RANKING)
         case _:
             print("Opção não encontrada!")
 
 # ===Quinta aula Cibergrid - Missão Resgate===
 linha_atual = 0
 coluna_atual = 0
+partida_iniciada = jogo_ativo # Guarda se o jogador realmente entrou na partida
+
 while jogo_ativo and vida > 0:
     for linha in mapa:
         for coluna in linha:
@@ -120,5 +150,12 @@ while jogo_ativo and vida > 0:
         linha_atual = nova_linha
         coluna_atual = nova_coluna
         mapa[linha_atual][coluna_atual] = "P"
+
 if vida <= 0:
     print("Fim de jogo!")
+
+# ===Integração do Ranking ao encerrar a partida===
+if partida_iniciada:
+    salvar_pontuacao(nome, pontuação, ARQUIVO_RANKING)
+    print("\nSua pontuação foi salva no ranking!")
+    exibir_ranking(ARQUIVO_RANKING)
